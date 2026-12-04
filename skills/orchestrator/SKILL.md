@@ -23,6 +23,22 @@ the solution open when the cause is unknown. Compare the returned evidence with
 the user's objective and revise the brief if assumptions change. The main chat
 owns integration and final verification.
 
-When the task or repository workflow authorizes PR work, follow the applicable
-PR procedure, including `$finish-pr` when required. Otherwise finish at the
-requested local result.
+## PR delivery
+
+Stay within the authorized scope. Stop at a requested checkpoint, such as
+verified local changes or opening the PR. Follow the applicable repository PR
+procedure, including `$finish-pr` when required.
+
+When the user explicitly authorizes PR work and the repository has no applicable
+procedure, use these steps for the authorized stages:
+
+1. Have the independent reviewer evaluate the full PR diff for the exact base
+   and head. Record both revisions, the findings and their disposition. Review
+   the full updated diff again when the head, base or review scope changes.
+2. If merge is authorized, resolve actionable findings and verify the required
+   checks, approvals and merge conditions for the reviewed revision. Confirm the
+   reviewed base and diff still apply, then bind the merge to the reviewed head
+   so a concurrent push cannot merge an unreviewed revision.
+3. Confirm the hosting service reports the intended PR merged at the reviewed
+   head before cleaning up. Remove only this run's temporary resources, checking
+   current branch tips, checkout use and uncommitted changes first.
