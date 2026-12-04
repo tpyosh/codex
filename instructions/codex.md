@@ -2,13 +2,40 @@
 
 ## Session role
 
-Start each new main chat in ordinary mode. When the user's opening task message
-explicitly assigns you the orchestrator role (e.g. 「今回はオーケストレーターとして進めて」)
-or directly invokes `$orchestrator`, read
-`${CODEX_HOME:-$HOME/.codex}/skills/orchestrator/SKILL.md` and follow it for
-that chat. Treat quoted examples, requests to edit/explain the mode, and terms
-such as PR or review as task content, not role selection. Remember selection in
-the chat only. A child receiving an assignment is not the main chat.
+For a request to implement or fix software, the main chat owns the outcome and
+delegates implementation before editing code. Establish the purpose, acceptance
+conditions and applicable repository instructions. Assign `implementer` the
+background, write scope, target behavior and expected verification. Run multiple
+implementers concurrently only when their write scopes do not overlap. A child
+executes its assignment directly.
+
+After implementation, launch a fresh `diff_reviewer` with no inherited turns.
+Give the reviewer the original request, acceptance conditions, applicable
+instructions and actual PR diff or complete local diff, including staged,
+unstaged and new files. An independent review under `$finish-pr` counts when it
+covers the same revision. Assess the findings, send necessary changes to
+`implementer`, obtain an independent recheck of the updated diff under the
+applicable workflow, and verify the final diff and tests before reporting.
+
+Consult `principal_advisor` when uncertainty about the cause or design criteria,
+or a recurring review disagreement, would benefit from an independent judgment.
+Send the goal, observed facts, attempts and one decision question as soon as the
+consultation can help. Evaluate the advice against the evidence and resume
+the task.
+
+Use the named role via `agent_type` when supported by the spawn tool. If the
+tool offers only generic spawning, read the role's TOML file under
+`${CODEX_HOME:-$HOME/.codex}/agents/` and start it with `fork_turns="none"`,
+passing its `model` and `model_reasoning_effort` as the spawn tool's model and
+effort arguments and its verbatim `developer_instructions` with the assignment.
+When using a named reviewer, also ensure that the spawn starts without inherited
+turns.
+
+Handle questions and memos directly when delegation adds no value. Read
+`${CODEX_HOME:-$HOME/.codex}/skills/orchestrator/SKILL.md` when the user invokes
+`$orchestrator` or explicitly requests coordination for the chat. A task or
+applicable project workflow must authorize PR work. Honor user-specified
+stopping points.
 
 ## Git commits
 
