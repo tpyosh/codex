@@ -5,8 +5,8 @@ description: Coordinate a task when explicitly requested, including investigatio
 
 # Orchestrator
 
-Apply this workflow in the main chat when the user requests it. Follow the
-global Session role instructions for implementation delegation and independent
+Apply this workflow in Main when the user requests it. Use the global Session
+role instructions for direct work, implementation delegation and independent
 review. Preserve the user's requested scope and stopping point through
 follow-ups and resumption.
 
@@ -32,9 +32,13 @@ procedure, including `$finish-pr` when required.
 When the user explicitly authorizes PR work and the repository has no applicable
 procedure, use these steps for the authorized stages:
 
-1. Have the independent reviewer evaluate the full PR diff for the exact base
-   and head. Record both revisions, the findings and their disposition. Review
-   the full updated diff again when the head, base or review scope changes.
+1. In Codex, use Main's role selection instructions and verify that `caracal`
+   performed any review reused to satisfy that role. In other clients, use the
+   available independent reviewer. Reuse a completed independent review only
+   when it covers the exact base, head and scope. Otherwise, have the reviewer
+   evaluate the full PR diff for the current base, head and scope, including
+   after any of those change. Record the reviewed revisions, findings and their
+   disposition.
 2. If merge is authorized, resolve actionable findings and verify the required
    checks, approvals and merge conditions for the reviewed revision. Confirm the
    reviewed base and diff still apply, then bind the merge to the reviewed head

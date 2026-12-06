@@ -2,31 +2,35 @@
 
 実際の失敗や運用上の欠落を根拠に、開発手順を改善するためのスキル・規約・チェックです。Matt Pocockのスキル集を一括導入する構成ではありません。
 
+配置先はCodexホームからの相対パスです。`CODEX_HOME` が設定されていればそのディレクトリを使い、既定では `~/.codex` を使います。
+
 | 内容 | 役割 | ローカルでの配置先 |
 | --- | --- | --- |
-| `agents/*.toml` | 実装、差分レビュー、設計・原因の相談を担当するロール | `~/.codex/agents/` |
-| `skills/orchestrator/` | 明示的に依頼された調査や作業の分担を進める手順 | `~/.codex/skills/orchestrator/` |
-| `skills/retro/` | セッションを振り返り、必要な改善だけ選ぶ。変更不要も正常終了 | `~/.codex/skills/retro/` |
-| `skills/backlog/` | 既存の課題管理に沿った登録・分割・選択・実装・レビュー | `~/.codex/skills/backlog/` |
-| `standards/git-commits.md` | CodexとClaudeの共通コミット規約 | `~/.codex/standards/` |
-| `standards/chatgpt-handoffs.md` | ChatGPTへ渡す情報と段階的な調査依頼の規約 | `~/.codex/standards/` |
-| `tools/check_commit_message.py` | メッセージ検証と、成功時だけのコミット実行 | `~/.codex/tools/` |
+| `agents/*.toml` | 実装、差分レビュー、設計・原因の相談を担当するロール | `agents/` |
+| `skills/orchestrator/` | 明示的に依頼された調査や作業の分担を進める手順 | `skills/orchestrator/` |
+| `skills/retro/` | セッションを振り返り、必要な改善だけ選ぶ。変更不要も正常終了 | `skills/retro/` |
+| `skills/backlog/` | 既存の課題管理に沿った登録・分割・選択・実装・レビュー | `skills/backlog/` |
+| `standards/git-commits.md` | CodexとClaudeの共通コミット規約 | `standards/` |
+| `standards/chatgpt-handoffs.md` | ChatGPTへ渡す情報と段階的な調査依頼の規約 | `standards/` |
+| `tools/check_commit_message.py` | メッセージ検証と、成功時だけのコミット実行 | `tools/` |
 | `instructions/` | 上記への読み込み導線 | 既存の個人設定へ該当節を統合 |
 
 ## 利用
 
-ソフトウェアの実装や修正を依頼すると、メインチャットが目的と完了条件を整理し、コードを編集する前に実装担当へ委ねます。実装後は新しいレビュー担当にPRの差分、または新規ファイルを含むローカルの全差分を渡します。メインチャットが指摘を確認し、必要な修正と再レビューを経て、最終差分とテスト結果を確認します。
+通常の実装では、最上位のセッション（Main）が目的と完了条件を整理し、`wombat` に実装と検証を任せます。`caracal` は別スレッドで、PRの差分や新規ファイルを含むローカルの差分を独立に確認します。Mainが指摘を確認し、必要な修正と再レビューを経て、最終差分とテスト結果から完了を判断します。
+
+表示の誤字修正など、意図が明確で影響が小さく、結果をすぐに確かめられる作業は、Mainが直接進められます。レビューだけを明示的に頼むことも、小さな変更の実装を `wombat` に頼むこともできます。
 
 | 担当 | モデル | 推論の強さ |
 | --- | --- | --- |
-| メインチャットの既定 | `gpt-6.2-sol` | `medium` |
-| 実装 `implementer` | `gpt-6.2-sol` | `medium` |
-| 差分レビュー `diff_reviewer` | `gpt-6.2-astra` | `high` |
-| 設計・原因の相談 `principal_advisor` | `gpt-6.2-astra` | `xhigh` |
+| Mainの既定 | `gpt-6.2-sol` | `medium` |
+| 実装 `wombat` | `gpt-6.2-sol` | `medium` |
+| 差分レビュー `caracal` | `gpt-6.2-astra` | `high` |
+| 設計・原因の相談 `ibex` | `gpt-6.2-astra` | `xhigh` |
 
-原因や設計の判断基準が曖昧なときや、レビューで同じ論点の意見が分かれるときは、メインチャットが相談担当に判断を求めます。単発の質問やメモはメインチャットで対応できます。調査や作業全体の分担を明示的に任せる場合は `$orchestrator` を使えます。
+原因を絞れないときや、設計やレビューの重要な論点で判断が分かれるときは、Mainが `ibex` に相談します。調査や作業全体の分担を明示的に任せる場合は `$orchestrator` を使えます。
 
-PRの作成やマージは依頼または対象リポジトリの手順で許可されている範囲で進めます。`$finish-pr` が同じリビジョンを独立レビューした場合は、その結果を使います。「ローカルで検証まで」「PRの作成まで」など、希望の終了地点を指定できます。
+PRの作成やマージは依頼または対象リポジトリの手順で許可されている範囲で進めます。`$finish-pr` とMainは、比較元と変更内容、確認範囲が一致する `caracal` のレビューを再利用します。「ローカルで検証まで」「PRの作成まで」など、希望の終了地点を指定できます。
 
 - `$retro この開発セッションを振り返り、必要なハーネス改善は実装・検証まで進めて`
 - `$backlog このIssueを確認し、必要なら分割して実装・レビューまで進めて`
@@ -34,7 +38,7 @@ PRの作成やマージは依頼または対象リポジトリの手順で許可
 コミットが依頼された場合は、作業リポジトリで次を使います。メッセージファイルはUTF-8で用意します。
 
 ```sh
-python3 ~/.codex/tools/check_commit_message.py --commit /path/to/message.txt
+python3 "${CODEX_HOME:-$HOME/.codex}/tools/check_commit_message.py" --commit /path/to/message.txt
 ```
 
 検証だけなら `--commit` を省略します。リポジトリ固有のコミット規約が異なる場合は、そちらを優先します。
@@ -43,9 +47,11 @@ python3 ~/.codex/tools/check_commit_message.py --commit /path/to/message.txt
 
 このリポジトリを正本として変更を検証し、必要なファイルを上記の配置先へ反映します。稼働コピーを別の正本として編集し続けず、ローカルで修正した場合はここへ反映して差分を解消します。自動インストール・同期・上流の自動更新は行いません。
 
-実装の委譲を導入する場合は、`agents/` の3つのTOMLと `skills/orchestrator/` を表の配置先へ反映し、`instructions/codex.md` の `Session role` 節で既存の `~/.codex/AGENTS.md` の同節を更新します。`CODEX_HOME` を指定している場合は、その配下へ配置します。
+`agents/` の3つのTOMLと `skills/orchestrator/` を反映し、`instructions/codex.md` の `Session role` 節を、Codexホームから読み込まれるユーザー指示に統合します。空でない `AGENTS.override.md` があればそちらが優先され、通常は `AGENTS.md` が使われます。
 
-メインチャットの既定をそろえるには、既存の `~/.codex/config.toml` の最上位で次の2項目を設定します。既存のキーがあれば値を更新し、追加する場合は最初の `[セクション]` より前に書きます。起動時のモデルや推論の強さの指定は引き続き使えます。
+旧構成から移行する場合は、`$finish-pr` などの呼び出し元も新しい担当名に合わせ、旧3ロールのTOMLを有効な `agents/` ディレクトリから外します。別用途のエージェント定義は引き続き利用できます。
+
+Mainの既定をそろえるには、Codexホームにある `config.toml` の最上位で次の2項目を設定します。既存のキーがあれば値を更新し、追加する場合は最初の `[セクション]` より前に書きます。起動時のモデルや推論の強さの指定は引き続き使えます。
 
 ```toml
 model = "gpt-6.2-sol"
