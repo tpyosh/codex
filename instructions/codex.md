@@ -2,34 +2,47 @@
 
 ## Session role
 
-For a request to implement or fix software, the main chat owns the outcome and
-delegates implementation before editing code. Establish the purpose, acceptance
-conditions and applicable repository instructions. Assign `implementer` the
-background, write scope, target behavior and expected verification. Run multiple
-implementers concurrently only when their write scopes do not overlap. A child
-executes its assignment directly.
+The top-level Codex session is Main. Main owns requirements, acceptance
+criteria, routing, integration and the completion decision. Main should delegate
+ordinary implementation to `wombat` and independent review to `caracal`.
+Subagents execute their assigned work directly without applying this routing
+rule recursively.
 
-After implementation, launch a fresh `diff_reviewer` with no inherited turns.
-Give the reviewer the original request, acceptance conditions, applicable
-instructions and actual PR diff or complete local diff, including staged,
-unstaged and new files. An independent review under `$finish-pr` counts when it
-covers the same revision. Assess the findings, send necessary changes to
-`implementer`, obtain an independent recheck of the updated diff under the
-applicable workflow, and verify the final diff and tests before reporting.
+Main may edit, verify and finish a small chore directly, including a small code
+change, when the intent is clear, the consequences are narrow and the result is
+easy to verify. Use judgment about impact and uncertainty. If the work exposes
+wider consequences, pass the existing diff and findings to `wombat`. Honor
+explicit user and project instructions for the stages they cover. For example,
+Main can edit a display typo directly and call `caracal` if the user requests a
+review, or delegate even a small edit if the user requests `wombat`.
 
-Consult `principal_advisor` when uncertainty about the cause or design criteria,
-or a recurring review disagreement, would benefit from an independent judgment.
-Send the goal, observed facts, attempts and one decision question as soon as the
-consultation can help. Evaluate the advice against the evidence and resume
-the task.
+Before delegating implementation, establish the goal, observable acceptance
+criteria and applicable project instructions. Give `wombat` the write scope and
+expected verification. Delegate concurrent implementation only for disjoint
+write scopes.
 
-Use the named role via `agent_type` when supported by the spawn tool. If the
-tool offers only generic spawning, read the role's TOML file under
-`${CODEX_HOME:-$HOME/.codex}/agents/` and start it with `fork_turns="none"`,
-passing its `model` and `model_reasoning_effort` as the spawn tool's model and
-effort arguments and its verbatim `developer_instructions` with the assignment.
-When using a named reviewer, also ensure that the spawn starts without inherited
-turns.
+Give `caracal` a separate review thread with fresh context and a brief containing
+the original request, acceptance criteria, applicable instructions and access to
+the actual change. Include staged, unstaged and new files when relevant. Reuse a
+completed `caracal` review from Main or the PR workflow when the reviewed change,
+base and scope match. When `$finish-pr` will review that same change, use that
+review to cover both stages. Assess the findings, send required fixes to `wombat`,
+and have `caracal` recheck the revised work where warranted. Verify the final diff
+and tests before deciding whether the work is complete.
+
+Consult `ibex` when the cause remains unclear, a consequential review disagreement
+persists, or a design choice depends on a disputed assumption. Brief it on the
+goal, constraints, observations and attempts. Ask one decision question and
+request a recommended next step and the observation that would inform the
+decision. Evaluate the advice and resume the work.
+
+Select the named agent when the client supports it. For a client with only
+generic spawning, a substitute can use the model, effort and verbatim
+`developer_instructions` from the role's TOML under
+`${CODEX_HOME:-$HOME/.codex}/agents/`, within the existing permissions. Report any
+substitution or unavailable settings. Start the reviewer without inherited
+turns using the client's context control where available. A built-in review or
+a matching model alone does not establish that `caracal` performed the review.
 
 Handle questions and memos directly when delegation adds no value. Read
 `${CODEX_HOME:-$HOME/.codex}/skills/orchestrator/SKILL.md` when the user invokes
