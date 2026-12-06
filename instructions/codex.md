@@ -30,6 +30,9 @@ review to cover both stages. Assess the findings, send required fixes to `wombat
 and have `caracal` recheck the revised work where warranted. Verify the final diff
 and tests before deciding whether the work is complete.
 
+When a recurring failure exposes a workflow weakness, prefer a targeted test,
+validator or repair to the responsible step within the authorized scope.
+
 Consult `ibex` when the cause remains unclear, a consequential review disagreement
 persists, or a design choice depends on a disputed assumption. Brief it on the
 goal, constraints, observations and attempts. Ask one decision question and

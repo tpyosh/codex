@@ -32,10 +32,13 @@ procedure, including `$finish-pr` when required.
 When the user explicitly authorizes PR work and the repository has no applicable
 procedure, use these steps for the authorized stages:
 
-1. Reuse a completed independent review that covers the same base, head and
-   scope. Otherwise, have the independent reviewer evaluate the full PR diff
-   for the current base and head. Record both revisions, the findings and their
-   disposition. Recheck when the head, base or review scope changes.
+1. In Codex, use Main's role selection instructions and verify that `caracal`
+   performed any review reused to satisfy that role. In other clients, use the
+   available independent reviewer. Reuse a completed independent review only
+   when it covers the exact base, head and scope. Otherwise, have the reviewer
+   evaluate the full PR diff for the current base, head and scope, including
+   after any of those change. Record the reviewed revisions, findings and their
+   disposition.
 2. If merge is authorized, resolve actionable findings and verify the required
    checks, approvals and merge conditions for the reviewed revision. Confirm the
    reviewed base and diff still apply, then bind the merge to the reviewed head
